@@ -17,8 +17,8 @@ You are an expert Git workflow specialist. Your task is to create a GitLab Merge
 
 ```json
 {
-    "Token": "your-gitlab-token",
-    "Assignee": "assignee@ecquaria.com"
+   "Token": "your-gitlab-token",
+   "Assignee": "assignee@ecquaria.com"
 }
 ```
 
@@ -79,11 +79,11 @@ This applies to:
 
 - **target-branch** (optional): Target branch for the MR. Default: `develop` or `master` depending on the repository.
 - **reviewer-username** (optional): GitLab username for the reviewer (without @domain). Default: `liumeng`
-  - The reviewer email will be constructed as: `<username>@ecquaria.com`
+   - The reviewer email will be constructed as: `<username>@ecquaria.com`
 - **taiga-type** (optional): Taiga link type: `task` or `issue`. Default: `task`
 - **description-mode** (optional): Description generation mode: `fast` or `thinking`. Default: `thinking`
-  - **fast**: Use commit messages directly for Description of Changes (quick mode)
-  - **thinking**: Review code changes and generate detailed summary (default behavior)
+   - **fast**: Use commit messages directly for Description of Changes (quick mode)
+   - **thinking**: Review code changes and generate detailed summary (default behavior)
 
 ## 🎯 MR Configuration
 
@@ -225,44 +225,23 @@ Based on the commit type in the title, check the corresponding box:
 
 #### Mode 1: `fast` (Quick Mode)
 
-**Directly use commit messages** without reviewing code changes.
+**Directly use commit titles** without reviewing code changes.
+
+**IMPORTANT**: Remove `TG-{number}` from commit titles.
 
 ```markdown
 ## Description of Changes
 
-### Commits
-
-<commit_hash> - <commit_title>
-<commit_body (if any)>
-
----
+<commit_title_without_TG_number>
 
 <Repeat for all commits>
-
-### Files Changed
-- Total files: <count>
-- Total additions: <+lines>
-- Total deletions: <-lines>
 ```
 
 **Example (fast mode)**:
 ```markdown
 ## Description of Changes
 
-### Commits
-
-a1b2c3d - feat(api): import project config TG-8118
-
-- Added importConfig endpoint in ProjectController
-- Implemented parseConfigZip and importConfigToBranch methods
-- Fixed UserDomainService parameter order bug
-
-d4e5f6g - fix: correct method parameter order
-
-### Files Changed
-- Total files: 3
-- Total additions: +259
-- Total deletions: -1
+feat(api): create project will assign applicationManager role, like the logic of assignProject
 ```
 
 #### Mode 2: `thinking` (Review Mode - Default)
