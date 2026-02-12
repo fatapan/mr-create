@@ -35,8 +35,8 @@ Automatically creates a GitLab Merge Request with predefined settings.
   - **thinking**: Reviews code and generates detailed summary (default)
 - ✅ Auto-selects "Type of Change" based on commit type
 - ✅ Auto-generates Taiga task/issue link with new URL format
-- ✅ Pre-filled assignee: `yichun@ecquaria.com`
-- ✅ Configurable reviewer (default: `liumeng@ecquaria.com`)
+- ✅ Pre-filled assignee: `xxx@ecquaria.com`
+- ✅ Configurable reviewer (default: `yyy@ecquaria.com`)
 - ✅ Configurable Taiga link type (default: `task`)
 - ✅ Configurable description mode (default: `thinking`)
 - ✅ Checks for merge conflicts before creating
@@ -157,8 +157,8 @@ Part of [TG-8118](https://taiga.ecquaria.org/project/tecq-agp/task/8118)
 - Branch: yichun/SZ_dev_console_TG-8118 → SZ_dev
 - URL: https://gitlab.com/agile-gov/be/tecq-be-console/-/merge_requests/1176
 
-👥 Assignee: yichun (yichun@ecquaria.com)
-👀 Reviewer: LiuMeng (liumeng@ecquaria.com)
+👥 Assignee: xxx (xxx@ecquaria.com)
+👀 Reviewer: yyy (yyy@ecquaria.com)
 
 ⚙️ Merge Options:
 - ✅ Remove source branch when merge
@@ -167,3 +167,4 @@ Part of [TG-8118](https://taiga.ecquaria.org/project/tecq-agp/task/8118)
 🔗 Taiga: task
 📝 Description Mode: fast
 ```
+
