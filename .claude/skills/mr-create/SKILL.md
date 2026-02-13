@@ -1,7 +1,7 @@
 ---
 name: mr-create
 description: Create a GitLab Merge Request with predefined assignee, configurable reviewer, and description template. Auto-generates change description from git diff.
-argument-hint: "[target-branch] [reviewer-username] [task|issue] [fast|thinking]"
+argument-hint: "[source-branch] [target-branch] [reviewer-username] [task|issue] [fast|thinking]"
 context: fork
 ---
 
@@ -17,8 +17,8 @@ You are an expert Git workflow specialist. Your task is to create a GitLab Merge
 
 ```json
 {
-   "Token": "your-gitlab-token",
-   "Assignee": "assignee@ecquaria.com"
+    "Token": "your-gitlab-token",
+    "Assignee": "assignee@ecquaria.com"
 }
 ```
 
@@ -77,13 +77,14 @@ This applies to:
 
 ## 📋 Input Parameters
 
+- **source-branch** (optional): Source branch for the MR. Default: current branch (detected via `git branch --show-current`)
 - **target-branch** (optional): Target branch for the MR. Default: `develop` or `master` depending on the repository.
 - **reviewer-username** (optional): GitLab username for the reviewer (without @domain). Default: `liumeng`
-   - The reviewer email will be constructed as: `<username>@ecquaria.com`
+  - The reviewer email will be constructed as: `<username>@ecquaria.com`
 - **taiga-type** (optional): Taiga link type: `task` or `issue`. Default: `task`
 - **description-mode** (optional): Description generation mode: `fast` or `thinking`. Default: `thinking`
-   - **fast**: Use commit messages directly for Description of Changes (quick mode)
-   - **thinking**: Review code changes and generate detailed summary (default behavior)
+  - **fast**: Use commit messages directly for Description of Changes (quick mode)
+  - **thinking**: Review code changes and generate detailed summary (default behavior)
 
 ## 🎯 MR Configuration
 
@@ -152,47 +153,49 @@ git fetch "$GIT_URL_WITH_TOKEN" <branch>
 ### Step 1: Parse Input Parameters
 
 Parse the arguments to determine:
-- **target-branch**: First argument (default: `develop` or `master`)
-- **reviewer-username**: Second argument (default: `liumeng`)
-- **taiga-type**: Third argument (default: `task`). Valid values: `task`, `issue`
-- **description-mode**: Fourth argument (default: `thinking`). Valid values: `fast`, `thinking`
+- **source-branch**: First argument (default: current branch from `git branch --show-current`)
+- **target-branch**: Second argument (default: `develop` or `master`)
+- **reviewer-username**: Third argument (default: `liumeng`)
+- **taiga-type**: Fourth argument (default: `task`). Valid values: `task`, `issue`
+- **description-mode**: Fifth argument (default: `thinking`). Valid values: `fast`, `thinking`
 
 **Examples**:
-- `/mr-create` → target: `develop`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
-- `/mr-create SZ_dev` → target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
-- `/mr-create SZ_dev john` → target: `SZ_dev`, reviewer: `john`, taiga-type: `task`, mode: `thinking`
-- `/mr-create SZ_dev liumeng task` → target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
-- `/mr-create SZ_dev liumeng issue` → target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `issue`, mode: `thinking`
-- `/mr-create SZ_dev liumeng task fast` → target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `task`, mode: `fast`
-- `/mr-create SZ_dev liumeng issue thinking` → target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `issue`, mode: `thinking`
+- `/mr-create` → source: current branch, target: `develop`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
+- `/mr-create feature-branch` → source: `feature-branch`, target: `develop`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
+- `/mr-create feature-branch SZ_dev` → source: `feature-branch`, target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
+- `/mr-create feature-branch SZ_dev john` → source: `feature-branch`, target: `SZ_dev`, reviewer: `john`, taiga-type: `task`, mode: `thinking`
+- `/mr-create feature-branch SZ_dev liumeng task` → source: `feature-branch`, target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `task`, mode: `thinking`
+- `/mr-create feature-branch SZ_dev liumeng issue` → source: `feature-branch`, target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `issue`, mode: `thinking`
+- `/mr-create feature-branch SZ_dev liumeng task fast` → source: `feature-branch`, target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `task`, mode: `fast`
+- `/mr-create feature-branch SZ_dev liumeng issue thinking` → source: `feature-branch`, target: `SZ_dev`, reviewer: `liumeng`, taiga-type: `issue`, mode: `thinking`
 
 ### Step 2: Gather Information
 
-1. **Get current branch name**:
-   ```bash
-   git branch --show-current
-   ```
+1. **Determine source branch**:
+   - If `source-branch` is provided, use it
+   - Otherwise, get current branch: `git branch --show-current`
 
 2. **Get commit history** (for MR title and description):
    ```bash
    git log --oneline -10
-   git log origin/<target-branch>..HEAD --pretty=format:"%h - %s%n%b"  # Full commit messages
+   git log origin/<target-branch>..<source-branch> --pretty=format:"%h - %s%n%b"  # Full commit messages
    ```
 
 3. **Get git diff** (only needed for `thinking` mode):
    ```bash
-   git diff origin/<target-branch>...HEAD
+   git diff origin/<target-branch>...<source-branch>
    ```
 
-4. **Fetch target branch** (use token in URL if needed):
+4. **Fetch both branches** (use token in URL if needed):
    ```bash
    # Set token for git operations
+   git fetch https://oauth2:$GITLAB_TOKEN@pd-gitlab.toppanecquaria.com:10080/agile-gov/be/tecq-be-console.git <source-branch>
    git fetch https://oauth2:$GITLAB_TOKEN@pd-gitlab.toppanecquaria.com:10080/agile-gov/be/tecq-be-console.git <target-branch>
    ```
 
 5. **Check for conflicts**:
    ```bash
-   git merge-base HEAD origin/<target-branch>
+   git merge-base origin/<source-branch> origin/<target-branch>
    git merge origin/<target-branch> --no-commit --no-ff 2>&1 || true
    git merge --abort 2>/dev/null || true
    ```
@@ -335,6 +338,7 @@ glab mr create \
   --description "<full-description-with-template>" \
   --assignee $GITLAB_ASSIGNEE \
   --reviewer <reviewer-username>@ecquaria.com \
+  --source-branch <source-branch> \
   --target-branch <target-branch> \
   --remove-source-branch \
   --squash-before-merge
